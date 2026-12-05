@@ -499,6 +499,8 @@ class KVPrefixCache:
             mx.array([local_pressure], dtype=mx.float32),
             group=self._group,
         )
+        # On the CPU before the GPU max below (see PipelineLastLayer)
+        mx.eval(all_pressure)
         # .item() evals.
         max_pressure = float(mx.max(all_pressure).item())
         return max_pressure
