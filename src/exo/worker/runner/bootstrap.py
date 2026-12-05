@@ -82,6 +82,17 @@ def entrypoint(
 
     logger.info(f"Fast synch flag: {os.environ['MLX_METAL_FAST_SYNCH']}")
 
+    # macOS (27) can drop the residency of wired allocations while the GPU is
+    # idle despite a standing request. MLX >= 0.32.4 re-requests it on a timer
+    # when this variable is set (ml-explore/mlx#4633); it is read once, when the
+    # Metal device is created, so it has to be in the environment before the
+    # first MLX call of this process. An explicit value wins; "0" disables.
+    os.environ.setdefault("MLX_METAL_RESIDENCY_REFRESH_INTERVAL_MS", "1000")
+    logger.info(
+        "Residency refresh interval: "
+        f"{os.environ['MLX_METAL_RESIDENCY_REFRESH_INTERVAL_MS']} ms"
+    )
+
     # Import main after setting global logger - this lets us just import logger from this module
     try:
         event_sender_downcast: MpSender[Event] = cast(MpSender[Event], event_sender)
