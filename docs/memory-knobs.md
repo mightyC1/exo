@@ -54,6 +54,15 @@ sysctl `iogpu.rsrc_limit` из ядра исчез; вставка дорожа�
 | Ручка | Дефолт | Действие |
 |---|---|---|
 | `MLX_RESOURCE_LIMIT` | — (в коде 2 000 000) | потолок Metal-буферов без пересборки; бьёт sysctl и фолбэк; мусор → фолбэк. `metal/device_info.cpp` |
+| `MLX_METAL_RESIDENCY_REFRESH_INTERVAL_MS` | `1000` (ставит `runner/bootstrap.py`; в самом mlx `0`) | macOS 27 снимает residency с wired-памяти при простое GPU; mlx ≥ 0.32.4 перезапрашивает её по таймеру. Читается один раз при создании Metal-устройства. `0` — выключить. `metal/resident.cpp` |
+| `MLX_METAL_GPU_ARCH` | — | диагностика: выбрать ядра как для другого GPU. `applegpu_g15d` на M5 выключает NAX-ядра (обход битой сборки). `metal/device.cpp` |
+| `EXO_MLX_NO_WIRED_LIMIT` | выкл | `1` — не ставить wired limit вовсе (нет residency set). Обход для mlx без разбиения residency set на macOS 27. `patches/wired_limit_off.py` |
+
+Сборка mlx (v0.32.5): NAX-ядра и JACCL компилируются только при SDK ≥ 26.2 и
+`CMAKE_OSX_DEPLOYMENT_TARGET` ≥ 26.2 (`mlx/backend/metal/kernels/CMakeLists.txt`,
+`mlx/distributed/jaccl/CMakeLists.txt`); иначе сборка проходит молча без них.
+Собирать: `MACOSX_DEPLOYMENT_TARGET=26.2 uv sync --extra mlx`. Проверка после сборки:
+`mx.distributed.is_available("jaccl")` и имена `steel_gemm_fused_nax` в `mlx/lib/mlx.metallib`.
 
 Служебные mlx-distributed (ставит exo сам, руками не трогать):
 `MLX_HOSTFILE, MLX_IBV_DEVICES, MLX_JACCL_COORDINATOR, MLX_RANK,

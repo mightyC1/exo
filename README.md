@@ -30,7 +30,9 @@
 >
 > *Dependency pins (darwin, built from source on nodes)*
 > - `mlx` → [`mightyC1/mlx-jaccl-fix-small-recv`](https://github.com/mightyC1/mlx-jaccl-fix-small-recv)
->   `mightyC1` (resource-limit 2M + `MLX_RESOURCE_LIMIT`; base `rltakashige` @ `cc3f3e60`)
+>   `mightyC1` (resource-limit 2M + `MLX_RESOURCE_LIMIT`; base upstream `ml-explore/mlx` `v0.32.5`).
+>   Build with `MACOSX_DEPLOYMENT_TARGET=26.2 uv sync --extra mlx`: below 26.2 MLX compiles
+>   neither the M5 (NAX) kernels nor the JACCL backend
 > - `mlx-lm` → `rltakashige/mlx-lm` `leo/deepseek-v4`
 
 <div align="center">
